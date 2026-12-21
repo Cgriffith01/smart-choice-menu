@@ -2,7 +2,7 @@
 
 Smart Choice Menu helps people find fast food and restaurant meals that actually fit their diet. Instead of digging through nutrition PDFs for every chain, you set your dietary needs once and the app shows you which menu items work for you, at one restaurant or across all of them.
 
-> Status: in early development. This project is being planned and built in stages, starting with the core comparison features.
+> Status: in active development. Restaurant mode, near me mode, and saved limits are working with live data for ten chains.
 
 ## Why I'm building this
 
@@ -10,31 +10,44 @@ Eating out while watching sodium, carbs, protein, or allergens usually means gue
 
 ## Features
 
-### Planned for the first version
-* **Nutrition comparison within a chain** so you can see the best options on one menu at a glance
-* **Comparison across chains** to answer questions like "where can I get the lowest sodium hamburger?"
-* **Dietary filters** to hide or show items based on needs such as gluten free, low sodium, low carb, or high protein
-* **Saved profile** that remembers your preferences and applies them automatically every time you search
-* **Mobile friendly interface** designed to be quick and easy to use on the go
+### Working now
+* **My limits** so you set your needs once (max sodium, calories, carbs, sugar, fat, saturated fat, or minimum protein and fiber) and they apply everywhere in the app
+* **Restaurant mode** for when you're already in line: pick the chain and see every menu item that fits your limits, sorted by lowest sodium, calories, carbs, sugar, or fat, or highest protein
+* **Near me mode** that uses your location to find nearby restaurants and shows how many items at each one fit your limits, with a few ideas from each menu
+* **Food type filter** that shows food by default and hides drinks, sauce packets, and toppings, with chips to bring them back
+* **Full nutrition details** for every item, including sodium, sugar, fiber, and cholesterol
+* **Mobile first design** built to be quick to use on a phone
 
-### Planned for later
+### Starter restaurants
+McDonald's, Burger King, Wendy's, Taco Bell, Chick-fil-A, Subway, Chipotle, Arby's, Sonic, and Jack in the Box
+
+### Planned
+* **Build your own meals** for Chipotle and Subway, adding up the totals for the pieces you choose
+* **Online hosting with https** so Near Me works on phones
 * **Group mode** that finds restaurants where everyone in your group has something that fits their needs
 * **Android app** built and tested on Samsung Galaxy first, alongside the website
 * **Premium tier** with extra features on top of a free version
+
+## How it works
+
+* **Nutrition data** comes from the fatsecret Platform API (Premier). Each chain's full menu loads in a handful of calls and is held in memory for six hours. Menus are never saved to disk, following fatsecret's data storage terms.
+* **Nearby restaurants** come from OpenStreetMap, which is free and needs no API key. Places are matched to the starter chains by brand name.
+* **Food, drink, or extra** is decided from each item's name with a set of tested rules, tuned against the real menus of all ten chains.
 
 ## Tech stack
 
 * **Language:** Python
 * **Web framework:** Flask
-* **Database:** SQLite for development, with a move to PostgreSQL as the data grows
+* **Data:** fatsecret Platform API and OpenStreetMap (Overpass API)
 * **Frontend:** HTML, CSS, and JavaScript with a mobile first layout
+* **Testing:** pytest, with a fake API client so tests never use real API calls
 * **Mobile:** Progressive web app first, then a native Android build
 
 The stack was chosen to keep hosting and development costs low while the project grows.
 
 ## Getting started
 
-These steps will be filled in as the project develops.
+You'll need Python 3.10 or newer and a free [fatsecret Platform API](https://platform.fatsecret.com) account with Premier access.
 
 ```bash
 # Clone the repository
@@ -47,42 +60,55 @@ source venv/bin/activate        # On Windows: venv\Scripts\activate
 
 # Install dependencies
 pip install -r requirements.txt
-
-# Run the app
-flask run
 ```
 
-Then open `http://127.0.0.1:5000` in your browser.
+Create a `.env` file in the project folder with your fatsecret keys:
+
+```
+FATSECRET_CLIENT_ID=your_client_id
+FATSECRET_CLIENT_SECRET=your_client_secret
+```
+
+Then run the tests and start the app:
+
+```bash
+python -m pytest
+python run.py
+```
+
+Open `http://127.0.0.1:5000` in your browser.
+
+To check that your keys and the menu data work, run `python check_menu.py` (or add a chain name, like `python check_menu.py Taco Bell`).
 
 ## Project structure
 
 ```
 smart-choice-menu/
 ├── app/
-│   ├── routes/         # Page and API routes
-│   ├── models/         # Database models (restaurants, menu items, profiles)
-│   ├── services/       # Filtering and comparison logic
+│   ├── routes/         # Pages and the nearby restaurants API
+│   ├── services/       # fatsecret client, menu loading, filters, food types, locations
 │   ├── templates/      # HTML templates
-│   └── static/         # CSS, JavaScript, images
-├── data/               # Restaurant nutrition data
+│   └── static/         # CSS
 ├── tests/              # Unit tests
+├── check_menu.py       # Live check against the fatsecret API
+├── run.py              # Starts the app
 ├── requirements.txt
 └── README.md
 ```
 
 ## Roadmap
 
-1. Collect and clean nutrition data for a starter set of popular chains
-2. Build the database and core comparison logic
-3. Add dietary filters and the search interface
-4. Add user profiles with saved preferences
-5. Polish the mobile experience and release as a progressive web app
+1. ~~Collect nutrition data for a starter set of popular chains~~
+2. ~~Build the core comparison logic and dietary filters~~
+3. ~~Add restaurant mode, near me mode, and saved limits~~
+4. Add build your own meals for Chipotle and Subway
+5. Host online with https and release as a progressive web app
 6. Add group mode
 7. Build the Android app and explore a Premium tier
 
 ## Nutrition data disclaimer
 
-Nutrition information comes from restaurants' published data and may change without notice. Smart Choice Menu is meant to help with everyday choices and is not a substitute for medical or dietary advice. Anyone with a serious allergy should confirm ingredients directly with the restaurant.
+Nutrition information comes from restaurants' published data through fatsecret and may change without notice. Smart Choice Menu is meant to help with everyday choices and is not a substitute for medical or dietary advice. Anyone with a serious allergy should confirm ingredients directly with the restaurant.
 
 ## About me
 
