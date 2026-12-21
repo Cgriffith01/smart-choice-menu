@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Near me · Smart Choice Menu{% endblock %}
+{% block content %}
+<h1>Food near me</h1>
+<p class="muted">Counts food only, not drinks or sauces.</p>
+{% include "_limits_bar.html" %}
+
+<div class="toolbar">
+  <select id="radius">
+    <option value="2">Within 2 miles</option>
+    <option value="5" selected>Within 5 miles</option>
+    <option value="10">Within 10 miles</option>
+  </select>
+  <button id="go" type="button">Use my location</button>
+</div>
+
+<p id="status" class="count"></p>
+<ul id="list" class="results"></ul>
+
+<script>
+const statusEl = document.getElementById("status");
+const list = document.getElementById("list");
+
+function show(results) {
+  list.innerHTML = "";
+  if (!results.length) {
+    statusEl.textContent = "None of our restaurants turned up nearby. Try a wider radius.";
+    return;
+  }
+  const fitting = results.filter(r => r.fit_count > 0).length;
+  statusEl.textContent = `${fitting} of ${results.length} nearby restaurants have items that fit`;
+  for (const r of results) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = r.url;
+    const ideas = r.top.map(t => t.name + (t.sodium != null ? ` (${Math.round(t.sodium)}mg sodium)` : "")).join(", ");
+    a.innerHTML = `<span class="brand"></span><span class="name"></span><span class="stats"></span>`;
+    a.querySelector(".brand").textContent = `${r.miles} mi${r.address ? " · " + r.address : ""}`;
+    a.querySelector(".name").textContent = `${r.chain}: ${r.fit_count} item${r.fit_count === 1 ? "" : "s"} fit`;
+    a.querySelector(".stats").textContent = r.fit_count ? `Ideas: ${ideas}` : "Nothing on the menu fits your limits";
+    if (!r.fit_count) a.classList.add("dim");
+    li.appendChild(a);
+    list.appendChild(li);
+  }
+}
+
+document.getElementById("go").addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    statusEl.textContent = "This browser can't share your location.";
+    return;
+  }
+  statusEl.textContent = "Finding your location...";
+  navigator.geolocation.getCurrentPosition(async pos => {
+    statusEl.textContent = "Checking nearby menus...";
+    const radius = document.getElementById("radius").value;
+    const url = `/api/nearby?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&radius=${radius}`;
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Something went wrong.");
+      show(data.results);
+    } catch (err) {
+      statusEl.textContent = err.message;
+    }
+  }, () => {
+    statusEl.textContent = "Location was blocked. Allow location for this site and try again.";
+  }, { enableHighAccuracy: false, timeout: 15000 });
+});
+</script>
+{% endblock %}

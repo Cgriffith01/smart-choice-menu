@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Eat out on your terms</h1>
+<p class="muted">Set your limits once, then find what fits.</p>
+{% include "_limits_bar.html" %}
+<div class="big-buttons">
+  <a class="big" href="{{ url_for('main.near') }}">
+    <span class="big-title">Find food near me</span>
+    <span class="big-sub">See which nearby restaurants have items that fit</span>
+  </a>
+  <a class="big" href="{{ url_for('main.restaurants') }}">
+    <span class="big-title">I'm at a restaurant</span>
+    <span class="big-sub">Show every menu item that fits so I can compare</span>
+  </a>
+</div>
+{% endblock %}

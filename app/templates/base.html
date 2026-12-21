@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Smart Choice Menu{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <a href="{{ url_for('main.home') }}" class="logo">Smart Choice Menu</a>
+    <a href="{{ url_for('main.limits', next=request.path) }}" class="top-link">My limits</a>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>Nutrition data powered by <a href="https://www.fatsecret.com">fatsecret</a>.
+    Restaurant locations © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.
+    Values come from published restaurant data and can change. Confirm allergens with the restaurant.</p>
+  </footer>
+</body>
+</html>

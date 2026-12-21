@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ item.name if item else 'Item' }} · Smart Choice Menu{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('main.restaurant', chain=chain) }}">&larr; Back to {{ chain }}</a></p>
+{% if error %}
+<p class="error">{{ error }}</p>
+{% else %}
+<h1><span class="brand">{{ chain }}</span> {{ item.name }}</h1>
+<p class="muted">Per {{ item.serving }}</p>
+<table class="facts">
+  {% for key, _, label, unit in nutrients %}
+  <tr>
+    <th>{{ label }}</th>
+    <td>{% if item[key] is not none %}{{ '%g' % item[key]|round(1) }}{{ unit }}{% else %}n/a{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Pick a restaurant · Smart Choice Menu{% endblock %}
+{% block content %}
+<h1>Where are you?</h1>
+<ul class="results">
+  {% for chain in chains %}
+  <li><a href="{{ url_for('main.restaurant', chain=chain) }}"><span class="name">{{ chain }}</span></a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ chain }} · Smart Choice Menu{% endblock %}
+{% block content %}
+<h1>{{ chain }}</h1>
+{% include "_limits_bar.html" %}
+
+<form method="get" id="menu-form">
+  <div class="toolbar">
+    <input name="q" type="search" value="{{ query }}" placeholder="Search this menu">
+    <select name="sort" onchange="this.form.submit()">
+      {% for key, option in sort_options.items() %}
+      <option value="{{ key }}" {% if key == sort_by %}selected{% endif %}>{{ option[0] }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="chips show-types">
+    {% for key, label in category_labels.items() %}
+    <label class="chip">
+      <input type="checkbox" name="show" value="{{ key }}" {% if key in show %}checked{% endif %} onchange="this.form.submit()">
+      {{ label }}
+    </label>
+    {% endfor %}
+  </div>
+</form>
+
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<p class="count">{{ items|length }} of {{ total }} menu items fit{% if query %} and match "{{ query }}"{% endif %}</p>
+<ul class="results">
+  {% for item in items %}
+  <li>
+    <a href="{{ url_for('main.item', chain=chain, food_id=item.id) }}">
+      <span class="name">{{ item.name }}</span>
+      <span class="stats">
+        <b>{{ item.calories|int }}</b> cal
+        {% if item.sodium is not none %}· {{ item.sodium|int }}mg sodium{% endif %}
+        {% if item.carbs is not none %}· {{ item.carbs|round|int }}g carbs{% endif %}
+        {% if item.protein is not none %}· {{ item.protein|round|int }}g protein{% endif %}
+      </span>
+    </a>
+  </li>
+  {% else %}
+  <li class="empty">Nothing on this menu fits your limits{% if query %} and search{% endif %}. Try loosening a limit.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

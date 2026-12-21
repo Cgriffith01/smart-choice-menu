@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}My limits · Smart Choice Menu{% endblock %}
+{% block content %}
+<h1>My limits</h1>
+<p class="muted">Leave a box blank if it doesn't matter to you. These are saved on this phone and used everywhere in the app.</p>
+<form method="post" class="limits-form">
+  <input type="hidden" name="next" value="{{ next_url }}">
+  {% for key, field in fields.items() %}
+  <label>{{ field[0] }}{% if field[1] %} ({{ field[1] }}){% endif %}
+    <input name="{{ key }}" type="number" min="0" step="any" inputmode="decimal"
+           value="{{ '%g' % limits[key] if limits[key] is not none else '' }}">
+  </label>
+  {% endfor %}
+  <button type="submit">Save my limits</button>
+</form>
+{% endblock %}

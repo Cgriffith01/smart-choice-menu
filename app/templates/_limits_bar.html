@@ -1,0 +1,8 @@
+<div class="limits-bar">
+  {% if limits %}
+    {% for limit in limits %}<span class="pill">{{ limit }}</span>{% endfor %}
+  {% else %}
+    <span class="muted">No limits set yet.</span>
+  {% endif %}
+  <a href="{{ url_for('main.limits', next=request.full_path.rstrip('?')) }}">Edit</a>
+</div>
