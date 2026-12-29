@@ -16,6 +16,7 @@ Eating out while watching sodium, carbs, protein, or allergens usually means gue
 * **Near me mode** that uses your location to find nearby restaurants and shows how many items at each one fit your limits, with a few ideas from each menu
 * **Food type filter** that shows food by default and hides drinks, sauce packets, and toppings, with chips to bring them back
 * **Menu sections** like Tacos, Burritos, and Sides that open with a tap, so a menu with over 100 items is easy to scan
+* **Hide what isn't there** with a "Not on the menu here" button, since menus vary by location and fatsecret keeps some discontinued items
 * **Data checks** that remove duplicates and grocery products, and flag items whose calories don't match their fat, carbs, and protein
 * **Full nutrition details** for every item, including sodium, sugar, fiber, and cholesterol
 * **Mobile first design** built to be quick to use on a phone

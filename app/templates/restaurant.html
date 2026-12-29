@@ -30,6 +30,8 @@
   {% else %}{{ items|length }} {{ noun }}{{ "" if items|length == 1 else "s" }}{% endif %}
   {% if query %}matching "{{ query }}"{% endif %}
 </p>
+<p class="menu-note">Some items may be seasonal or not sold at every location.
+  {% if hidden_count %}<a href="{{ url_for('main.hidden') }}">{{ hidden_count }} hidden by you</a>{% endif %}</p>
 
 {% set open_all = query or items|length <= 12 or groups|length == 1 %}
 <div id="sections" data-chain="{{ chain }}" {% if open_all %}data-open-all{% endif %}>

@@ -103,6 +103,13 @@ def simple_name(name):
     return re.sub(r"\s+", " ", name).strip(" ,")
 
 
+def name_key(name):
+    """Same key for "Black Beans" and "Black Beans (V)", or for curly and straight quotes."""
+    name = re.sub(r"\(v\)", "", (name or "").lower())
+    name = re.sub(r"\bpk\b", "pack", name).replace("count", "ct").replace("hash brown", "hashbrown")
+    return " ".join(re.findall(r"\w+", name))
+
+
 def on_menu(name):
     """False for grocery products and other things you can't order at the restaurant."""
     return not NOT_ON_MENU_RE.search(simple_name(name))

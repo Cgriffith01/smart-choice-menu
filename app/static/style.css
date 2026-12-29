@@ -98,3 +98,13 @@ h1 .brand { font-size: 0.9rem; }
 .section .results li:last-child { margin-bottom: 0; }
 .check { display: inline-block; background: #fff3d6; color: #7a5200; border-radius: 999px; padding: 1px 8px; font-size: 0.75rem; font-weight: 600; }
 .warn { background: #fff3d6; color: #7a5200; padding: 10px 12px; border-radius: 10px; }
+
+/* Hiding items that aren't on the menu */
+.menu-note { color: var(--muted); font-size: 0.85rem; margin: 0 0 8px; }
+.secondary { background: #fff; color: var(--green); border: 1px solid var(--green); }
+.hide-form { margin-top: 16px; }
+.hide-form .secondary { width: 100%; }
+.hide-form p { font-size: 0.85rem; margin: 6px 0 0; }
+h2 { font-size: 1.1rem; margin: 20px 0 8px; }
+.hidden-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
+.hidden-row .secondary { padding: 8px 14px; white-space: nowrap; }

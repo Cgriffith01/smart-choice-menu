@@ -18,5 +18,9 @@
   </tr>
   {% endfor %}
 </table>
+<form method="post" action="{{ url_for('main.hide_item', chain=chain, food_id=item.id) }}" class="hide-form">
+  <button type="submit" class="secondary">Not on the menu here</button>
+  <p class="muted">Hides it on this phone. You can bring it back from My limits.</p>
+</form>
 {% endif %}
 {% endblock %}

@@ -5,7 +5,8 @@ Nothing in here calls the API, so it is easy to test.
 
 import re
 
-from app.services.categories import FOOD, categorize, on_menu
+from app.services.categories import FOOD, categorize, name_key, on_menu
+from app.services.off_menu import is_off_menu
 from app.services.sections import section_for
 
 CHAINS = [
@@ -131,13 +132,6 @@ def calories_look_wrong(item):
     return item["calories"] < 0.8 * low - 15 or item["calories"] > 1.25 * high + 25
 
 
-def _name_key(name):
-    """Same key for "Black Beans" and "Black Beans (V)", or for curly and straight quotes."""
-    name = re.sub(r"\(v\)", "", (name or "").lower())
-    name = re.sub(r"\bpk\b", "pack", name).replace("count", "ct").replace("hash brown", "hashbrown")
-    return " ".join(re.findall(r"\w+", name))
-
-
 def remove_duplicates(items):
     """Keep one copy of each item.
 
@@ -146,7 +140,7 @@ def remove_duplicates(items):
     """
     by_name = {}
     for item in items:
-        key = _name_key(item["name"])
+        key = name_key(item["name"])
         if key not in by_name or (by_name[key]["check"] and not item["check"]):
             by_name[key] = item
 
@@ -166,7 +160,8 @@ def items_for_chain(foods, chain):
     """Keep only things you can order at this chain, with no duplicates."""
     items = []
     for food in foods:
-        if not brand_matches(food.get("brand_name"), chain) or not on_menu(food.get("food_name")):
+        name = food.get("food_name")
+        if not brand_matches(food.get("brand_name"), chain) or not on_menu(name) or is_off_menu(name, chain):
             continue
         item = parse_food(food)
         if item:

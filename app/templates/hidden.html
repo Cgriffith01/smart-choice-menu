@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Hidden items · Smart Choice Menu{% endblock %}
+{% block content %}
+<h1>Hidden items</h1>
+<p class="muted">Items you marked as not on the menu. They're only hidden on this phone.</p>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% for chain, items in groups %}
+<h2>{{ chain }}</h2>
+<ul class="results">
+  {% for food_id, name in items %}
+  <li class="hidden-row">
+    <span class="name">{{ name }}</span>
+    <form method="post" action="{{ url_for('main.restore_item') }}">
+      <input type="hidden" name="chain" value="{{ chain }}">
+      <input type="hidden" name="food_id" value="{{ food_id }}">
+      <button type="submit" class="secondary" aria-label="Bring back {{ name }}">Bring back</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">Nothing is hidden right now.</p>
+{% endfor %}
+{% endblock %}
