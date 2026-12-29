@@ -108,3 +108,8 @@ h1 .brand { font-size: 0.9rem; }
 h2 { font-size: 1.1rem; margin: 20px 0 8px; }
 .hidden-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; background: #fff; border: 1px solid var(--border); border-radius: 10px; }
 .hidden-row .secondary { padding: 8px 14px; white-space: nowrap; }
+
+/* Items we can't check against the limits */
+.left-out { margin-top: 18px; border-style: dashed; }
+.left-out summary { font-size: 0.95rem; font-weight: 500; }
+.left-out > p { margin: 10px 14px 0; font-size: 0.9rem; }

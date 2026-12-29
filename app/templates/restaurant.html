@@ -58,6 +58,24 @@
 <p class="empty">Nothing on this menu fits your limits{% if query %} and search{% endif %}. Try loosening a limit.</p>
 {% endif %}
 
+{% if unknown %}
+<details class="section left-out">
+  <summary><span>{{ unknown|length }} item{{ "" if unknown|length == 1 else "s" }} left out because we don't have
+    {{ "its" if unknown|length == 1 else "their" }} {{ unknown_labels|join(" or ") }}</span></summary>
+  <p class="muted">These might fit your limits, but we can't tell. Check with the restaurant.</p>
+  <ul class="results">
+    {% for item in unknown %}
+    <li>
+      <a href="{{ url_for('main.item', chain=chain, food_id=item.id) }}">
+        <span class="name">{{ item.name }}</span>
+        <span class="stats"><b>{{ item.calories|int }}</b> cal · no number for {{ item.missing|join(", ") }}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+
 <script>
 // Remember which sections were open, so sorting or coming back from an item doesn't close them
 const box = document.getElementById("sections");

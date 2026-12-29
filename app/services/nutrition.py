@@ -194,6 +194,19 @@ def fits(item, limits):
     return True
 
 
+def missing_numbers(item, limits):
+    """Labels of the numbers we'd need to know if this item fits, like ["sodium"].
+
+    Empty if we have them all, or if the item already breaks one of the limits.
+    """
+    needed = {key: value for key, value in limits.items() if value is not None and key in LIMITS}
+    missing = [LIMITS[key][2] for key in needed if item.get(LIMITS[key][2]) is None]
+    known = {key: value for key, value in needed.items() if LIMITS[key][2] not in missing}
+    if not missing or not fits(item, known):
+        return []
+    return [label.lower() for key, _, label, _ in NUTRIENTS if key in missing]
+
+
 def apply_limits(items, limits, categories=None):
     """Items that fit the limits. If categories is given, only those types (food, drink, sauce)."""
     return [

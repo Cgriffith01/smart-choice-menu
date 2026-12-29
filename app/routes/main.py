@@ -11,7 +11,8 @@ from app.services.fatsecret import FatSecretError
 from app.services.categories import CATEGORY_LABELS, FOOD
 from app.services.sections import PIECES, group_items, meal_ideas
 from app.services.nutrition import (
-    CHAINS, LIMITS, NUTRIENTS, SORT_OPTIONS, active_limits, apply_limits, match_chain, row_stats, sort_items,
+    CHAINS, LIMITS, NUTRIENTS, SORT_OPTIONS, active_limits, apply_limits, match_chain, missing_numbers,
+    row_stats, sort_items,
 )
 
 bp = Blueprint("main", __name__)
@@ -127,8 +128,11 @@ def restaurant(chain):
 
     shown = apply_limits(menu, {}, show)
     matches = apply_limits(shown, limits)
+    unknown = [{**item, "missing": missing_numbers(item, limits)} for item in shown]
+    unknown = [item for item in unknown if item["missing"]]
     if query:
         matches = [item for item in matches if query in item["name"].lower()]
+        unknown = [item for item in unknown if query in item["name"].lower()]
     matches = [
         {**item, "stats": row_stats(item, sort_by, limits)} for item in sort_items(matches, sort_by)
     ]
@@ -137,6 +141,8 @@ def restaurant(chain):
         "restaurant.html",
         chain=chain, items=matches, groups=group_items(matches), total=len(shown),
         noun="food item" if show == [FOOD] else "item", limits=active_limits(limits),
+        unknown=sorted(unknown, key=lambda item: item["name"]),
+        unknown_labels=sorted({label for item in unknown for label in item["missing"]}),
         sort_by=sort_by, sort_options=SORT_OPTIONS, query=query, error=error,
         show=show, category_labels=CATEGORY_LABELS, hidden_count=len(hidden_items().get(chain, [])),
     )
