@@ -40,7 +40,9 @@ SORT_OPTIONS = {
     "carbs": ("Lowest carbs", False),
     "sugar": ("Lowest sugar", False),
     "fat": ("Lowest fat", False),
+    "saturated_fat": ("Lowest saturated fat", False),
     "protein": ("Highest protein", True),
+    "fiber": ("Highest fiber", True),
 }
 
 NUTRIENTS = [
@@ -52,7 +54,8 @@ NUTRIENTS = [
     ("cholesterol", "cholesterol", "Cholesterol", "mg"),
     ("carbs", "carbohydrate", "Carbs", "g"),
     ("fiber", "fiber", "Fiber", "g"),
-    ("sugar", "sugar", "Sugar", "g"),
+    ("sugar", "sugar", "Total sugar", "g"),
+    ("added_sugar", "added_sugars", "Added sugar", "g"),
     ("protein", "protein", "Protein", "g"),
 ]
 
@@ -209,6 +212,20 @@ def sort_items(items, sort_by="calories"):
         key=lambda item: item[sort_by] if item[sort_by] is not None else missing,
         reverse=highest_first,
     )
+
+
+def row_stats(item, sort_by, limits):
+    """The numbers to show under an item in the list, like ["480mg sodium", "7g fiber"].
+
+    Always sodium, carbs, and protein, plus whatever the user is sorting by or has a limit on.
+    """
+    wanted = {"sodium", "carbs", "protein", sort_by}
+    wanted.update(LIMITS[key][2] for key, value in limits.items() if value is not None)
+    return [
+        f"{item[key]:.0f}{unit} {label.lower()}"
+        for key, _, label, unit in NUTRIENTS
+        if key in wanted and key != "calories" and item[key] is not None
+    ]
 
 
 def active_limits(limits):

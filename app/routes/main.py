@@ -11,7 +11,7 @@ from app.services.fatsecret import FatSecretError
 from app.services.categories import CATEGORY_LABELS, FOOD
 from app.services.sections import PIECES, group_items, meal_ideas
 from app.services.nutrition import (
-    CHAINS, LIMITS, NUTRIENTS, SORT_OPTIONS, active_limits, apply_limits, match_chain, sort_items,
+    CHAINS, LIMITS, NUTRIENTS, SORT_OPTIONS, active_limits, apply_limits, match_chain, row_stats, sort_items,
 )
 
 bp = Blueprint("main", __name__)
@@ -129,7 +129,9 @@ def restaurant(chain):
     matches = apply_limits(shown, limits)
     if query:
         matches = [item for item in matches if query in item["name"].lower()]
-    matches = sort_items(matches, sort_by)
+    matches = [
+        {**item, "stats": row_stats(item, sort_by, limits)} for item in sort_items(matches, sort_by)
+    ]
 
     return render_template(
         "restaurant.html",
