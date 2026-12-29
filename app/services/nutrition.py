@@ -5,7 +5,8 @@ Nothing in here calls the API, so it is easy to test.
 
 import re
 
-from app.services.categories import categorize
+from app.services.categories import FOOD, categorize, on_menu
+from app.services.sections import section_for
 
 CHAINS = [
     "McDonald's",
@@ -115,17 +116,64 @@ def brand_matches(brand_name, chain):
     return bool(brand) and brand.startswith(wanted)
 
 
+def calories_look_wrong(item):
+    """True if the calories don't add up from the fat, carbs, and protein.
+
+    Fat has 9 calories a gram, carbs and protein have 4. Labels are rounded and fiber
+    counts for less, so only a big gap is flagged. Drinks are skipped because alcohol
+    has calories of its own.
+    """
+    fat, carbs, protein = item["fat"], item["carbs"], item["protein"]
+    if item["category"] != FOOD or None in (fat, carbs, protein):
+        return False
+    high = 9 * fat + 4 * carbs + 4 * protein
+    low = high - 4 * (item["fiber"] or 0)
+    return item["calories"] < 0.8 * low - 15 or item["calories"] > 1.25 * high + 25
+
+
+def _name_key(name):
+    """Same key for "Black Beans" and "Black Beans (V)", or for curly and straight quotes."""
+    name = re.sub(r"\(v\)", "", (name or "").lower())
+    name = re.sub(r"\bpk\b", "pack", name).replace("count", "ct").replace("hash brown", "hashbrown")
+    return " ".join(re.findall(r"\w+", name))
+
+
+def remove_duplicates(items):
+    """Keep one copy of each item.
+
+    Same name: keep the copy whose calories add up. Same words in another order, or a
+    "Value Menu" copy: only a duplicate if the calories and sodium match too.
+    """
+    by_name = {}
+    for item in items:
+        key = _name_key(item["name"])
+        if key not in by_name or (by_name[key]["check"] and not item["check"]):
+            by_name[key] = item
+
+    kept, seen = [], set()
+    for key, item in by_name.items():
+        words = key.removesuffix(" value menu").split()
+        numbers = [word for word in words if word.isdigit()]
+        letters = sorted(word.rstrip("s") for word in words if not word.isdigit())
+        signature = (*letters, *numbers, item["calories"], item["sodium"])
+        if signature not in seen:
+            seen.add(signature)
+            kept.append(item)
+    return kept
+
+
 def items_for_chain(foods, chain):
-    """Keep only results that really belong to this chain, with no duplicates."""
-    items, seen = [], set()
+    """Keep only things you can order at this chain, with no duplicates."""
+    items = []
     for food in foods:
-        if not brand_matches(food.get("brand_name"), chain):
+        if not brand_matches(food.get("brand_name"), chain) or not on_menu(food.get("food_name")):
             continue
         item = parse_food(food)
-        if item and item["id"] not in seen and item["name"].lower() not in seen:
-            seen.update({item["id"], item["name"].lower()})
+        if item:
+            item["section"] = section_for(item["name"], item["category"], chain)
+            item["check"] = calories_look_wrong(item)
             items.append(item)
-    return items
+    return remove_duplicates(items)
 
 
 def fits(item, limits):

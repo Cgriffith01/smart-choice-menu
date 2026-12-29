@@ -85,3 +85,16 @@ h1 .brand { font-size: 0.9rem; }
 .toolbar select { flex: 1; width: auto; }
 .results a.dim { opacity: 0.6; }
 .show-types { margin: 10px 0 4px; }
+
+/* Menu sections that open and close */
+.section { padding: 0; margin-top: 10px; overflow: hidden; }
+.section summary { display: flex; justify-content: space-between; align-items: center; padding: 14px; font-size: 1.05rem; list-style: none; }
+.section summary::-webkit-details-marker { display: none; }
+.section summary::after { content: "+"; font-size: 1.3rem; line-height: 1; color: var(--green); margin-left: 12px; }
+.section[open] summary::after { content: "\2212"; }
+.section[open] summary { background: var(--green-light); }
+.section-count { margin-left: auto; color: var(--muted); font-weight: 400; font-size: 0.9rem; }
+.section .results { padding: 8px; }
+.section .results li:last-child { margin-bottom: 0; }
+.check { display: inline-block; background: #fff3d6; color: #7a5200; border-radius: 999px; padding: 1px 8px; font-size: 0.75rem; font-weight: 600; }
+.warn { background: #fff3d6; color: #7a5200; padding: 10px 12px; border-radius: 10px; }

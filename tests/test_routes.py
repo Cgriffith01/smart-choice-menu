@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from app.services import places
 
 
@@ -25,7 +27,7 @@ def test_restaurant_shows_only_items_that_fit(client):
     page = client.get("/restaurant/McDonald's").data.decode()
     assert "Apple Slices" in page
     assert "Big Mac" not in page
-    assert "1 of 5 menu items fit" in page
+    assert "1 of 3 food items fit your limits" in page
     assert "Ketchup Packet" not in page and "Diet Coke" not in page
 
 
@@ -64,3 +66,16 @@ def test_nearby_api(client, monkeypatch):
 
 def test_nearby_api_needs_location(client):
     assert client.get("/api/nearby").status_code == 400
+
+
+def test_saving_limits_returns_to_the_page_you_came_from(client):
+    response = client.post("/limits", data={"next": "/restaurant/Subway?sort=protein"})
+    assert response.headers["Location"] == "/restaurant/Subway?sort=protein"
+
+
+@pytest.mark.parametrize("bad", [
+    "//evil.example", "https://evil.example", "/\\evil.example", "/\t/evil.example", "",
+])
+def test_saving_limits_never_leaves_the_app(client, bad):
+    response = client.post("/limits", data={"next": bad})
+    assert response.headers["Location"] == "/"

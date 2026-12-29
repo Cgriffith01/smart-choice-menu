@@ -74,6 +74,40 @@ TOPPINGS = {
 }
 
 
+# Things fatsecret lists under a chain that you can't order there: groceries and ice buckets
+NOT_ON_MENU_RE = re.compile(
+    r"\b(taco seasoning|seasoning mix)\b|\btaco shells$|^frozen french fries$|^ice (scoop|bucket)"
+)
+
+# Extras whose names have a food word in them, like "Taco Salad Dressing" or "Spicy Bean Dip"
+EXTRA_RE = re.compile(
+    r"^(?!.*\b(chips|apple|french)\b).*\b(sauce|dip)$|^(\w+ )?nacho cheese$|\bsalad dressing$|"
+    r"\bdipping cup\b|\b(topping|garnish|puree)$|\bmayo - |^pancake syrup$|"
+    r"^(subkrunch|giardiniera|baja chipotle) sandwich$|^red chimichurri$"
+)
+
+# Drinks whose names have no drink word or have a food word, like "Red Sangria" or "Shark Bite"
+NAMED_DRINK_RE = re.compile(
+    r"\b(flybird|limonada|sangria|prosecco|red wine|sparkling wine|red bull|red flash|sun drop|shark bite|"
+    r"cocoberry cream|twisted (lime|flamingo)|simply orange|milkshake|cream cooler|lowfat chocolate)\b|"
+    r"^(dragon fruit|blood orange) (small|medium|large|mini)|\brt 44\b"
+)
+
+
+def simple_name(name):
+    """Lowercase name without notes in parentheses or a plain size, for matching rules."""
+    name = (name or "").replace("\u2018", "'").replace("\u2019", "'").lower()
+    name = re.sub(r"\(.*?\)", "", name)
+    name = re.sub(r" - kids$", "", name.strip())
+    name = re.sub(r" - (regular|large)$", "", name)
+    return re.sub(r"\s+", " ", name).strip(" ,")
+
+
+def on_menu(name):
+    """False for grocery products and other things you can't order at the restaurant."""
+    return not NOT_ON_MENU_RE.search(simple_name(name))
+
+
 def _compile(words):
     cleaned = "".join(words.split())
     return re.compile(rf"\b(?:{cleaned})s?\b", re.IGNORECASE)
@@ -102,6 +136,11 @@ def categorize(name):
             return SAUCE
     if PACKET_RE.search(name):
         return SAUCE
+    simple = simple_name(name)
+    if EXTRA_RE.search(simple):
+        return SAUCE
+    if NAMED_DRINK_RE.search(simple):
+        return DRINK
     if DRINK_BRAND_RE.search(name):
         return DRINK
     if FOOD_RE.search(name):

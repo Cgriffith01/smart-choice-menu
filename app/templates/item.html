@@ -7,6 +7,9 @@
 {% else %}
 <h1><span class="brand">{{ chain }}</span> {{ item.name }}</h1>
 <p class="muted">Per {{ item.serving }}</p>
+{% if item.check %}
+<p class="warn">Check this one with the restaurant. The calories don't match the fat, carbs, and protein, so at least one of these numbers is probably wrong.</p>
+{% endif %}
 <table class="facts">
   {% for key, _, label, unit in nutrients %}
   <tr>

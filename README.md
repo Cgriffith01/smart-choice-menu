@@ -15,6 +15,8 @@ Eating out while watching sodium, carbs, protein, or allergens usually means gue
 * **Restaurant mode** for when you're already in line: pick the chain and see every menu item that fits your limits, sorted by lowest sodium, calories, carbs, sugar, or fat, or highest protein
 * **Near me mode** that uses your location to find nearby restaurants and shows how many items at each one fit your limits, with a few ideas from each menu
 * **Food type filter** that shows food by default and hides drinks, sauce packets, and toppings, with chips to bring them back
+* **Menu sections** like Tacos, Burritos, and Sides that open with a tap, so a menu with over 100 items is easy to scan
+* **Data checks** that remove duplicates and grocery products, and flag items whose calories don't match their fat, carbs, and protein
 * **Full nutrition details** for every item, including sodium, sugar, fiber, and cholesterol
 * **Mobile first design** built to be quick to use on a phone
 
@@ -78,6 +80,8 @@ python run.py
 
 Open `http://127.0.0.1:5000` in your browser.
 
+To run it on a real web server instead of the development one, use `python serve.py` and open `http://127.0.0.1:8000`.
+
 To check that your keys and the menu data work, run `python check_menu.py` (or add a chain name, like `python check_menu.py Taco Bell`).
 
 ## Project structure
@@ -91,7 +95,8 @@ smart-choice-menu/
 │   └── static/         # CSS
 ├── tests/              # Unit tests
 ├── check_menu.py       # Live check against the fatsecret API
-├── run.py              # Starts the app
+├── run.py              # Starts the app for development
+├── serve.py            # Starts the app on a real web server
 ├── requirements.txt
 └── README.md
 ```

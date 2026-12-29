@@ -9,6 +9,7 @@ from flask import (
 from app.services import menus, places
 from app.services.fatsecret import FatSecretError
 from app.services.categories import CATEGORY_LABELS, FOOD
+from app.services.sections import PIECES, group_items, meal_ideas
 from app.services.nutrition import (
     CHAINS, LIMITS, NUTRIENTS, SORT_OPTIONS, active_limits, apply_limits, match_chain, sort_items,
 )
@@ -24,6 +25,18 @@ def to_number(value):
     except ValueError:
         return None
     return number if number >= 0 else None
+
+
+def safe_next(url):
+    """Only allow pages inside this app, so a link can't send people to another site.
+
+    Browsers read "//site.com" and "/\\site.com" as outside addresses, and they skip
+    hidden characters like tabs, so all of those go to the home page instead.
+    """
+    url = url or ""
+    if not url.startswith("/") or url.startswith("//") or "\\" in url or not url.isprintable():
+        return url_for("main.home")
+    return url
 
 
 def saved_limits():
@@ -46,9 +59,7 @@ def home():
 
 @bp.route("/limits", methods=["GET", "POST"])
 def limits():
-    next_url = request.values.get("next") or url_for("main.home")
-    if not next_url.startswith("/"):
-        next_url = url_for("main.home")
+    next_url = safe_next(request.values.get("next"))
     if request.method == "POST":
         values = {key: to_number(request.form.get(key)) for key in LIMITS}
         response = redirect(next_url)
@@ -81,14 +92,16 @@ def restaurant(chain):
     except FatSecretError as err:
         error = str(err)
 
-    matches = apply_limits(menu, limits, show)
+    shown = apply_limits(menu, {}, show)
+    matches = apply_limits(shown, limits)
     if query:
         matches = [item for item in matches if query in item["name"].lower()]
     matches = sort_items(matches, sort_by)
 
     return render_template(
         "restaurant.html",
-        chain=chain, items=matches, total=len(menu), limits=active_limits(limits),
+        chain=chain, items=matches, groups=group_items(matches), total=len(shown),
+        noun="food item" if show == [FOOD] else "item", limits=active_limits(limits),
         sort_by=sort_by, sort_options=SORT_OPTIONS, query=query, error=error,
         show=show, category_labels=CATEGORY_LABELS,
     )
@@ -133,7 +146,8 @@ def api_nearby():
     for chain, spot in sorted(found.items(), key=lambda pair: pair[1]["miles"]):
         try:
             menu = menus.load_menu(client(), chain)
-            matches = sort_items(apply_limits(menu, limits, [FOOD]), sort_by)
+            matches = [m for m in apply_limits(menu, limits, [FOOD]) if m["section"] != PIECES]
+            matches = sort_items(matches, sort_by)
         except FatSecretError as err:
             return jsonify(error=str(err)), 502
         results.append({
@@ -141,7 +155,7 @@ def api_nearby():
             "miles": spot["miles"],
             "address": spot["address"],
             "fit_count": len(matches),
-            "top": [{"name": m["name"], "calories": m["calories"], "sodium": m["sodium"]} for m in matches[:3]],
+            "top": [{"name": m["name"], "calories": m["calories"], "sodium": m["sodium"]} for m in meal_ideas(matches)],
             "url": url_for("main.restaurant", chain=chain),
         })
     # Places with matches first, then by distance
